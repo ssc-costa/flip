@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fit Out Co. – Luxury Fit-Out Flipbook</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Flipbook version of the Fit Out Co. luxury construction and interior fit-out brochure.">
+
+  <!-- jQuery + Turn.js from CDN -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+          integrity="sha256-/xUj+3OJ+Y3VQvFjae4h2kFh2PzYfLvTQ/5skP0pL9E="
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #161925, #050608 50%, #020308 100%);
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      background: rgba(5,6,8,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+    }
+
+    .brand-subtitle {
+      font-size: 0.7rem;
+      opacity: 0.7;
+    }
+
+    .book-shell {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 0.75rem 2.5rem;
+    }
+
+    .book-wrapper {
+      position: relative;
+      margin: 0 auto;
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    #flipbook {
+      margin: 0 auto;
+      background: #11141c;
+      box-shadow:
+        0 40px 80px rgba(0,0,0,0.8),
+        0 0 0 1px rgba(255,255,255,0.04);
+      border-radius: 1.2rem;
+      overflow: hidden;
+    }
+
+    #flipbook .page {
+      background: #000;
+    }
+
+    #flipbook img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .book-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .book-controls button {
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(5,6,8,0.9);
+      padding: 0.45rem 1.2rem;
+      color: #f5f5f5;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .book-controls button:hover {
+      border-color: rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.06);
+    }
+
+    .page-info {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .contact-cta {
+      margin-top: 1.5rem;
+      border-radius: 1.25rem;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.08), transparent),
+        radial-gradient(circle at bottom right, rgba(0,0,0,0.8), #050608);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 1.25rem 1.5rem;
+      display: none;
+    }
+
+    .contact-inner h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .contact-inner p {
+      margin: 0 0 0.9rem;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .contact-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .contact-actions a {
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(5,6,8,0.95);
+      color: #f5f5f5;
+      transition: 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .contact-actions a:hover {
+      border-color: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.08);
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding-inline: 1rem;
+      }
+      .brand-title {
+        font-size: 0.85rem;
+      }
+      .brand-subtitle {
+        font-size: 0.65rem;
+      }
+      .book-shell {
+        padding-inline: 0.5rem;
+      }
+      .contact-cta {
+        padding: 1rem 1.1rem;
+      }
+      .contact-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .contact-actions a {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-title">Fit Out Co.</div>
+      <div class="brand-subtitle">Luxury Construction &amp; Interior Fit-Out – Digital Brochure</div>
+    </div>
+  </header>
+
+  <div class="book-shell">
+    <div class="book-wrapper">
+      <div id="flipbook">
+        <!-- Each div is one page in the book -->
+        <div class="page"><img src="images/render300_p01.jpg" alt="Brochure page 1"></div>
+        <div class="page"><img src="images/render300_p02.jpg" alt="Brochure page 2"></div>
+        <div class="page"><img src="images/render300_p03.jpg" alt="Brochure page 3"></div>
+        <div class="page"><img src="images/render300_p04.jpg" alt="Brochure page 4"></div>
+        <div class="page"><img src="images/render300_p05.jpg" alt="Brochure page 5"></div>
+        <div class="page"><img src="images/render300_p06.jpg" alt="Brochure page 6"></div>
+        <div class="page"><img src="images/render300_p07.jpg" alt="Brochure page 7"></div>
+        <div class="page"><img src="images/render300_p08.jpg" alt="Brochure page 8"></div>
+        <div class="page"><img src="images/render300_p09.jpg" alt="Brochure page 9"></div>
+        <div class="page"><img src="images/render300_p10.jpg" alt="Brochure page 10"></div>
+        <div class="page"><img src="images/render300_p11.jpg" alt="Brochure page 11"></div>
+        <div class="page"><img src="images/render300_p12.jpg" alt="Brochure page 12"></div>
+        <div class="page"><img src="images/render300_p13.jpg" alt="Brochure page 13"></div>
+        <div class="page"><img src="images/render300_p14.jpg" alt="Brochure page 14"></div>
+        <div class="page"><img src="images/render300_p15.jpg" alt="Brochure page 15"></div>
+        <div class="page"><img src="images/render300_p16.jpg" alt="Brochure page 16"></div>
+        <div class="page"><img src="images/render300_p17.jpg" alt="Brochure page 17"></div>
+        <div class="page"><img src="images/render300_p18.jpg" alt="Brochure page 18"></div>
+        <div class="page"><img src="images/render300_p19.jpg" alt="Brochure page 19"></div>
+        <div class="page"><img src="images/render300_p20.jpg" alt="Brochure page 20"></div>
+        <div class="page"><img src="images/render300_p21.jpg" alt="Brochure page 21"></div>
+        <div class="page"><img src="images/render300_p22.jpg" alt="Brochure page 22"></div>
+        <div class="page"><img src="images/render300_p23.jpg" alt="Brochure page 23"></div>
+        <div class="page"><img src="images/render300_p24.jpg" alt="Brochure page 24"></div>
+        <div class="page"><img src="images/render300_p25.jpg" alt="Brochure page 25"></div>
+      </div>
+
+      <div class="book-controls">
+        <button id="prev-page">&larr; Prev</button>
+        <span class="page-info">
+          Page <span id="current-page">1</span> of <span id="total-pages">25</span>
+        </span>
+        <button id="next-page">Next &rarr;</button>
+      </div>
+
+      <div id="contact-cta" class="contact-cta" aria-hidden="true">
+        <div class="contact-inner">
+          <h2>Ready to discuss your next fit-out?</h2>
+          <p>
+            Reach out to Fit Out Co. to talk about luxury construction, refurbishments,
+            and complete interior fit-out projects.
+          </p>
+          <div class="contact-actions">
+            <!-- Replace with real details -->
+            <a href="tel:+34-000-000-000">Call us</a>
+            <a href="mailto:info@fitoutco.com">Email us</a>
+            <a href="#flipbook">Review the brochure again</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_PAGES = 25;
+    const maxBookWidth = 1100;
+    const aspectRatio = 0.65;
+
+    function initFlipbook() {
+      const $flipbook = $('#flipbook');
+
+      if (!$flipbook.data('initialised')) {
+        $flipbook.turn({
+          autoCenter: true,
+          elevation: 50,
+          gradients: true,
+          pages: TOTAL_PAGES
+        });
+        $flipbook.data('initialised', true);
+      }
+
+      resizeFlipbook();
+      updatePageInfo($flipbook.turn('page'));
+    }
+
+    function resizeFlipbook() {
+      const $flipbook = $('#flipbook');
+      if (!$flipbook.turn) return;
+
+      const viewportWidth = $(window).width();
+      const viewportHeight = $(window).height();
+
+      let bookWidth = Math.min(maxBookWidth, viewportWidth - 40);
+      const singlePage = viewportWidth < 700;
+
+      if (singlePage) {
+        $('#flipbook').addClass('single-page');
+        bookWidth = Math.min(600, viewportWidth - 40);
+        const bookHeight = bookWidth / 0.7;
+        $flipbook.turn('display', 'single');
+        $flipbook.turn('size', bookWidth, Math.min(bookHeight, viewportHeight - 160));
+      } else {
+        $('#flipbook').removeClass('single-page');
+        const bookHeight = bookWidth * aspectRatio;
+        $flipbook.turn('display', 'double');
+        $flipbook.turn('size', bookWidth, Math.min(bookHeight, viewportHeight - 160));
+      }
+    }
+
+    function toggleContactCTA(page) {
+      if (page >= TOTAL_PAGES - 1) {
+        $('#contact-cta')
+          .css('display', 'block')
+          .attr('aria-hidden', 'false');
+      } else {
+        $('#contact-cta')
+          .css('display', 'none')
+          .attr('aria-hidden', 'true');
+      }
+    }
+
+    function updatePageInfo(page) {
+      $('#current-page').text(page);
+      $('#total-pages').text(TOTAL_PAGES);
+      toggleContactCTA(page);
+    }
+
+    $(function () {
+      initFlipbook();
+
+      $('#prev-page').on('click', function () {
+        $('#flipbook').turn('previous');
+      });
+
+      $('#next-page').on('click', function () {
+        $('#flipbook').turn('next');
+      });
+
+      $('#flipbook').bind('turned', function (e, page) {
+        updatePageInfo(page);
+      });
+
+      $(window).on('resize', function () {
+        resizeFlipbook();
+      });
+    });
+  </script>
+</body>
+</html>
